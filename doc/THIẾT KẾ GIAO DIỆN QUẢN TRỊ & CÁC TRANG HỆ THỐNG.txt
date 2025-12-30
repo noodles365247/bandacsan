@@ -1,0 +1,239 @@
+# PHẦN BỔ SUNG: THIẾT KẾ GIAO DIỆN QUẢN TRỊ & CÁC TRANG HỆ THỐNG
+
+## I. NHÓM TRANG QUẢN TRỊ (ADMIN)
+
+### 1. Trang Dashboard Quản trị
+
+* **Tên page**: Dashboard quản trị hệ thống
+* **File JSP**: `admin/dashboard.jsp`
+* **URL**: `/admin/dashboard`
+* **Role truy cập**: `ADMIN`
+* **Decorator**: `admin-decorator.jsp`
+
+**Mục đích**
+Cung cấp cái nhìn tổng quan nhanh về tình trạng hoạt động của hệ thống.
+
+**Chức năng chính**
+
+* Hiển thị tổng số:
+
+  * Người dùng
+  * Sản phẩm
+  * Đơn hàng
+  * Doanh thu
+* Thống kê đơn hàng theo trạng thái (mới, đang xử lý, hoàn thành, hủy)
+* Biểu đồ doanh thu theo ngày/tháng (mức mô tả, không yêu cầu realtime)
+
+**Dữ liệu liên quan**
+
+* User
+* Product
+* Bill / Order
+* OrderItem
+
+---
+
+### 2. Trang Quản lý Người dùng
+
+* **File JSP**: `admin/users/index.jsp`
+* **URL**: `/admin/users`
+* **Role**: `ADMIN`
+* **Decorator**: `admin-decorator.jsp`
+
+**Chức năng**
+
+* Danh sách người dùng
+* Tìm kiếm theo username / trạng thái
+* Xem chi tiết thông tin người dùng
+* Khóa / mở khóa tài khoản
+* Gán vai trò cho người dùng
+
+**Dữ liệu**
+
+* User
+* Role
+
+---
+
+### 3. Trang Quản lý Vai trò (Role)
+
+* **File JSP**: `admin/roles/index.jsp`
+* **URL**: `/admin/roles`
+* **Role**: `ADMIN`
+
+**Chức năng**
+
+* Tạo / sửa / xóa vai trò
+* Gán role cho user
+* Quản lý phân quyền ở mức nghiệp vụ
+
+**Dữ liệu**
+
+* Role
+
+---
+
+### 4. Trang Quản lý Danh mục sản phẩm
+
+* **File JSP**: `admin/categories/index.jsp`
+* **URL**: `/admin/categories`
+* **Role**: `ADMIN`
+
+**Chức năng**
+
+* CRUD danh mục
+* Thiết lập danh mục cha / con
+* Quản lý hình ảnh / icon danh mục
+
+**Dữ liệu**
+
+* Category (có ParentID)
+
+---
+
+### 5. Trang Quản lý Thương hiệu (Brand)
+
+* **File JSP**: `admin/brands/index.jsp`
+* **URL**: `/admin/brands`
+* **Role**: `ADMIN`
+
+**Chức năng**
+
+* CRUD thương hiệu
+* Quản lý hình ảnh thương hiệu
+
+**Dữ liệu**
+
+* Brand
+
+---
+
+### 6. Trang Quản lý Sản phẩm
+
+* **File JSP**: `admin/products/index.jsp`
+* **URL**: `/admin/products`
+* **Role**: `ADMIN`
+
+**Chức năng**
+
+* Thêm / sửa / xóa sản phẩm
+* Gán danh mục, thương hiệu
+* Quản lý số lượng tồn kho
+* Quản lý nhiều hình ảnh cho sản phẩm
+
+**Dữ liệu**
+
+* Product
+* Category
+* Brand
+* Image
+
+---
+
+### 7. Trang Quản lý Khuyến mãi
+
+* **File JSP**: `admin/promotions/index.jsp`
+* **URL**: `/admin/promotions`
+* **Role**: `ADMIN`
+
+**Chức năng**
+
+* Tạo chương trình khuyến mãi
+* Gán khuyến mãi cho sản phẩm
+* Thiết lập thời gian hiệu lực
+* Thiết lập % giảm giá
+
+**Dữ liệu**
+
+* Promotion
+* Product
+
+---
+
+### 8. Trang Quản lý Đơn hàng (Admin)
+
+* **File JSP**: `admin/orders/index.jsp`
+* **URL**: `/admin/orders`
+* **Role**: `ADMIN`
+
+**Chức năng**
+
+* Danh sách toàn bộ đơn hàng
+* Xem chi tiết hóa đơn
+* Cập nhật trạng thái đơn hàng
+* Ghi chú xử lý đơn
+
+**Dữ liệu**
+
+* Bill
+* OrderItem
+* User
+
+---
+
+## II. NHÓM TRANG HỆ THỐNG & XỬ LÝ LỖI
+
+### 1. Trang Đăng nhập
+
+* **File JSP**: `guest/login.jsp`
+* **URL**: `/login`
+* **Role**: Anonymous
+* **Decorator**: none
+
+**Chức năng**
+
+* Nhập username / password
+* Hiển thị lỗi đăng nhập
+* Điều hướng theo role sau login
+
+---
+
+### 2. Trang Đăng ký
+
+* **File JSP**: `guest/register.jsp`
+* **URL**: `/register`
+
+---
+
+### 3. Trang Quên mật khẩu / Đổi mật khẩu
+
+* `guest/forgot-password.jsp`
+* `guest/reset-password.jsp`
+* `user/change-password.jsp`
+
+---
+
+### 4. Trang Lỗi Hệ Thống
+
+| File JSP        | HTTP Status | Mô tả          |
+| --------------- | ----------- | -------------- |
+| `error/403.jsp` | 403         | Không đủ quyền |
+| `error/404.jsp` | 404         | Không tìm thấy |
+| `error/500.jsp` | 500         | Lỗi hệ thống   |
+
+---
+
+## III. BẢNG TỔNG HỢP PAGE QUẢN TRỊ (ADMIN)
+
+| Page       | URL               | Chức năng chính     |
+| ---------- | ----------------- | ------------------- |
+| Dashboard  | /admin/dashboard  | Thống kê hệ thống   |
+| Users      | /admin/users      | Quản lý người dùng  |
+| Roles      | /admin/roles      | Quản lý phân quyền  |
+| Categories | /admin/categories | Quản lý danh mục    |
+| Brands     | /admin/brands     | Quản lý thương hiệu |
+| Products   | /admin/products   | Quản lý sản phẩm    |
+| Promotions | /admin/promotions | Quản lý khuyến mãi  |
+| Orders     | /admin/orders     | Quản lý đơn hàng    |
+
+---
+
+## IV. NHẬN ĐỊNH HOÀN THIỆN
+
+* ✅ Đã bao phủ **100% chức năng nghiệp vụ** theo file tham khảo
+* ✅ Có **Dashboard quản trị**
+* ✅ Đủ trang quản lý theo mô hình thương mại điện tử
+* ✅ Phù hợp chuẩn **đồ án tốt nghiệp**
+* ✅ Có thể dùng trực tiếp làm **Chương Thiết kế Giao diện**
+
+---

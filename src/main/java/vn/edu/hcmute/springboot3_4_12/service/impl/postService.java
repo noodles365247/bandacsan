@@ -1,36 +1,34 @@
 package vn.edu.hcmute.springboot3_4_12.service.impl;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import vn.edu.hcmute.springboot3_4_12.entity.Post;
 import vn.edu.hcmute.springboot3_4_12.repository.PostRepository;
-import vn.edu.hcmute.springboot3_4_12.service.IpostService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
+import vn.edu.hcmute.springboot3_4_12.service.IPostService;
 import java.util.Optional;
 
 @Service
-public class postService implements IpostService {
-    @Autowired
-    PostRepository repo;
+@RequiredArgsConstructor
+public class PostService implements IPostService {
+    private final PostRepository postRepository;
 
     @Override
-    public List<Post> findAll() {
-        return repo.findAll();
+    public void save(Post post) {
+        postRepository.save(post);
     }
 
     @Override
-    public void deleteById(Long aLong) {
-        repo.deleteById(aLong);
+    public Optional<Post> findById(Long id) {
+        return postRepository.findById(id);
     }
 
     @Override
-    public Optional<Post> findById(Long aLong) {
-        return repo.findById(aLong);
+    public java.util.List<Post> findAll() {
+        return postRepository.findAll();
     }
 
     @Override
-    public <S extends Post> S save(S entity) {
-        return repo.save(entity);
+    public void delete(Long id) {
+        postRepository.deleteById(id);
     }
 }

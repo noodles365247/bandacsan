@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.hcmute.springboot3_4_12.dto.VendorRequestDTO;
 import vn.edu.hcmute.springboot3_4_12.dto.VendorResponseDTO;
 import vn.edu.hcmute.springboot3_4_12.entity.Vendor;
-import vn.edu.hcmute.springboot3_4_12.service.impl.VendorService;
+import vn.edu.hcmute.springboot3_4_12.service.IVendorService;
 
 
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class VendorController {
 
-    private final VendorService vendorService;
+    private final IVendorService vendorService;
 
     @GetMapping
     public ResponseEntity<List<VendorResponseDTO>> getAll() {

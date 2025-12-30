@@ -19,10 +19,28 @@ public class Vendor {
     @OneToOne
     private User user;
 
-    private String storeName;
+    private String shopName;
     private String descriptionVi;
     private String descriptionEn;
 
     private String address;
     private String phone;
+    private String logo;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+    public String getShopName() { return shopName; }
+    public void setShopName(String shopName) { this.shopName = shopName; }
+    public String getDescriptionVi() { return descriptionVi; }
+    public void setDescriptionVi(String descriptionVi) { this.descriptionVi = descriptionVi; }
+    public String getDescriptionEn() { return descriptionEn; }
+    public void setDescriptionEn(String descriptionEn) { this.descriptionEn = descriptionEn; }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public String getLogo() { return logo; }
+    public void setLogo(String logo) { this.logo = logo; }
 }

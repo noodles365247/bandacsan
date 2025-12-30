@@ -9,8 +9,8 @@ import vn.edu.hcmute.springboot3_4_12.auth.AuthInterceptor;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    @Autowired
-    private AuthInterceptor authInterceptor;
+    //@Autowired
+    //private AuthInterceptor authInterceptor;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {

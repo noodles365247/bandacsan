@@ -4,34 +4,158 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin - <sitemesh:write property='title'/></title>
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <sitemesh:write property='head'/>
+<style>
+        body {
+            font-size: .875rem;
+        }
+        .feather {
+            width: 16px;
+            height: 16px;
+            vertical-align: text-bottom;
+        }
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 48px 0 0; /* Height of navbar */
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+        }
+        @media (max-width: 767.98px) {
+            .sidebar {
+                top: 5rem;
+            }
+        }
+        .sidebar-sticky {
+            position: relative;
+            top: 0;
+            height: calc(100vh - 48px);
+            padding-top: .5rem;
+            overflow-x: hidden;
+            overflow-y: auto; /* Scrollable contents if viewport is shorter than content. */
+        }
+        .nav-link {
+            font-weight: 500;
+            color: #333;
+        }
+        .nav-link .feather {
+            margin-right: 4px;
+            color: #727272;
+        }
+        .nav-link.active {
+            color: #2470dc;
+        }
+        .nav-link:hover .feather,
+        .nav-link.active .feather {
+            color: inherit;
+        }
+    </style>
 </head>
 <body>
 
-<header class="bg-dark text-white py-3 mb-4">
-    <div class="container d-flex justify-content-between">
-        <h4>Khu vực Quản trị (Admin)</h4>
-
-        <nav class="d-flex gap-3 align-items-center">
-            <a href="<c:url value='/'/>" class="btn btn-outline-light btn-sm">Trang chủ</a>
-            <a href="<c:url value='/admin/categories'/>" class="btn btn-outline-light btn-sm">Danh mục</a>
-            <a href="<c:url value='/admin/videos'/>" class="btn btn-outline-light btn-sm">Video</a>
-            <a href="<c:url value='/logout'/>" class="btn btn-danger btn-sm">Đăng xuất</a>
-        </nav>
+<header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
+    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3" href="<c:url value='/admin/dashboard'/>">Admin Panel</a>
+    <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="navbar-nav w-100"></div>
+    <div class="navbar-nav">
+        <div class="nav-item text-nowrap">
+            <form action="<c:url value='/logout'/>" method="post" class="d-inline">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                <button type="submit" class="btn btn-link nav-link px-3">Sign out</button>
+            </form>
+        </div>
     </div>
 </header>
 
-<main class="container mb-5">
-    <sitemesh:write property='body'/>
-</main>
+<div class="container-fluid">
+    <div class="row">
+        <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <%-- Admin Links --%>
+                    <c:if test="${pageContext.request.isUserInRole('ADMIN')}">
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/admin/dashboard'/>">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/admin/users'/>">
+                                <i class="bi bi-people"></i> Users
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/admin/categories'/>">
+                                <i class="bi bi-tags"></i> Categories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/admin/posts'/>">
+                                <i class="bi bi-file-text"></i> Posts
+                            </a>
+                        </li>
+                    </c:if>
 
-<footer class="bg-dark text-white py-3">
-    <div class="container">
-        &copy; <%= java.time.Year.now() %> - Họ tên: Cao Thọ Phú Thịnh - MSSV: 21144449 - Mã đề: 03
+                    <%-- Vendor Links --%>
+                    <c:if test="${pageContext.request.isUserInRole('VENDOR')}">
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/vendor/dashboard'/>">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/vendor/products'/>">
+                                <i class="bi bi-box-seam"></i> Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/vendor/orders'/>">
+                                <i class="bi bi-cart"></i> Orders
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/vendor/blogs'/>">
+                                <i class="bi bi-journal-text"></i> Blogs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/vendor/chat'/>">
+                                <i class="bi bi-chat-dots"></i> Chat
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="<c:url value='/vendor/shop'/>">
+                                <i class="bi bi-shop"></i> My Shop
+                            </a>
+                        </li>
+                    </c:if>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <sitemesh:write property='body'/>
+        </main>
+    </div>
+</div>
+
+<footer class="bg-light py-3 border-top mt-auto">
+    <div class="container text-center text-muted">
+        &copy; <%= java.time.Year.now() %> Admin System.
     </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

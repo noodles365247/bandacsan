@@ -10,7 +10,7 @@ import vn.edu.hcmute.springboot3_4_12.entity.User;
 
 import java.util.Objects;
 
-@Component
+//@Component
 public class AuthInterceptor implements HandlerInterceptor {
 
     @Override

@@ -27,9 +27,19 @@ public class Springboot3412Application {
         return filterFilterRegistrationBean;
     }
     @Bean
-    CommandLineRunner init(IStorageService storageService) {
+    CommandLineRunner init(IStorageService storageService, vn.edu.hcmute.springboot3_4_12.repository.UserRepository userRepository, org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
         return (args -> {
             storageService.init();
+            
+            // Auto-fix ALL users' passwords to '123456'
+            java.util.List<vn.edu.hcmute.springboot3_4_12.entity.User> users = userRepository.findAll();
+            for (vn.edu.hcmute.springboot3_4_12.entity.User user : users) {
+                if (!passwordEncoder.matches("123456", user.getPassword())) {
+                    user.setPassword(passwordEncoder.encode("123456"));
+                    userRepository.save(user);
+                    System.out.println(">>> PASSWORD AUTO-FIXED for user: " + user.getUsername());
+                }
+            }
         });
     }
 }

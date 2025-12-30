@@ -144,6 +144,15 @@ public class ProductServiceTest {
         // 2. GIẢ LẬP HÀNH VI (When)
         // Khi tìm ID, trả về sản phẩm cũ
         when(productRepository.findById(productId)).thenReturn(Optional.of(existingProduct));
+        
+        // Mock Vendor
+        Vendor mockVendor = new Vendor();
+        mockVendor.setId(1L);
+        when(vendorRepository.findById(1L)).thenReturn(Optional.of(mockVendor));
+
+        // Mock Categories if needed (assuming empty list is handled or needed)
+        // when(categoryRepository.findAllById(any())).thenReturn(Collections.emptyList());
+
         // Khi lưu, trả về chính sản phẩm đó
         when(productRepository.save(any(Product.class))).thenReturn(existingProduct);
 

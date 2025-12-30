@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 public interface ProductMapper {
     ProductMapper INSTANCE = Mappers.getMapper(ProductMapper.class);
     @Mapping(target = "categories", expression = "java(mapCategoriesToNames(product.getCategories()))")
-    @Mapping(target = "vendorName", source = "vendor.storeName")
+    @Mapping(target = "vendorName", source = "vendor.shopName")
     ProductResponseDTO toResponseDTO(Product product);
 
     default List<String> mapCategoriesToNames(List<Category> categories) {

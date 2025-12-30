@@ -81,7 +81,7 @@
                   <c:forEach var="cat" items="${categories}">
                     <option value="${cat.id}"
                       ${video.category.id == cat.id ? 'selected' : ''}>
-                        ${cat.categoryName}
+                        ${cat.nameVi}
                     </option>
                   </c:forEach>
                 </form:select>

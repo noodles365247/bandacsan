@@ -21,7 +21,11 @@ public class FileSystemStorageServiceImpl implements IStorageService {
     private final Path rootLocation;
 
     public FileSystemStorageServiceImpl(StorageProperties properties) {
-        this.rootLocation = Paths.get(properties.getLocation());
+        if(properties.getLocation() != null && !properties.getLocation().trim().isEmpty()){
+            this.rootLocation = Paths.get(properties.getLocation());
+        }else {
+            this.rootLocation = Paths.get("uploads");
+        }
     }
 
     @Override

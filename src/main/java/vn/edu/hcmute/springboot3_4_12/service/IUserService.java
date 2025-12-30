@@ -14,4 +14,5 @@ public interface IUserService {
     List<UserResponseDTO> getAllUsers();
     UserResponseDTO update(Long id, UserRequestDTO dto);
     void deleteUser(Long id);
+    long count();
 }

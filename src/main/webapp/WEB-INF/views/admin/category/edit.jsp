@@ -12,74 +12,58 @@
           </h3>
         </div>
         <div class="card-body">
+           <c:if test="${not empty error}">
+              <div class="alert alert-danger">${error}</div>
+          </c:if>
+          
           <form:form method="post"
-                     action="${pageContext.request.contextPath}/admin/categories/save"
-                     modelAttribute="category">
+                     action="${pageContext.request.contextPath}/admin/categories/update/${categoryId}"
+                     modelAttribute="category"
+                     enctype="multipart/form-data">
 
-            <form:hidden path="id"/>
-
+            <!-- ID not in DTO but in path variable -->
+            
             <div class="mb-3">
               <label class="form-label">ID</label>
               <input type="text" class="form-control-plaintext"
-                     readonly value="${category.id}">
+                     readonly value="${categoryId}">
             </div>
 
             <div class="mb-3">
-              <label for="categoryName" class="form-label">
-                Tên danh mục <span class="text-danger">*</span>
+              <label for="nameVi" class="form-label">
+                Tên danh mục (Tiếng Việt) <span class="text-danger">*</span>
               </label>
-              <form:input path="categoryName"
+              <form:input path="nameVi"
                           class="form-control"
-                          id="categoryName"
-                          placeholder="Nhập tên danh mục"
+                          id="nameVi"
                           required="true"/>
+              <form:errors path="nameVi" cssClass="text-danger small"/>
             </div>
 
             <div class="mb-3">
-              <label for="categorycode" class="form-label">
-                Mã danh mục <span class="text-danger">*</span>
+              <label for="nameEn" class="form-label">
+                Tên danh mục (Tiếng Anh)
               </label>
-              <form:input path="categorycode"
+              <form:input path="nameEn"
                           class="form-control"
-                          id="categorycode"
-                          placeholder="Nhập mã danh mục"
-                          required="true"/>
-              <small class="form-text text-muted">
-                Mã danh mục không chứa khoảng trắng, ký tự đặc biệt
-              </small>
+                          id="nameEn"/>
+              <form:errors path="nameEn" cssClass="text-danger small"/>
             </div>
 
             <div class="mb-3">
-              <label for="images" class="form-label">URL Hình ảnh</label>
-              <form:input path="images"
-                          class="form-control"
-                          id="images"
-                          placeholder="https://example.com/image.jpg"/>
-
+              <label for="imageFile" class="form-label">Hình ảnh</label>
+              <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*">
+              
               <!-- Preview hình ảnh nếu có -->
-              <c:if test="${not empty category.images}">
+              <c:if test="${not empty currentImage}">
                 <div class="mt-2">
-                  <img src="${category.images}"
+                  <img src="/uploads/${currentImage}"
                        class="img-thumbnail"
                        style="max-width: 200px;"
                        alt="Preview">
+                  <p class="text-muted small mt-1">Hình ảnh hiện tại</p>
                 </div>
               </c:if>
-            </div>
-
-            <div class="mb-3">
-              <label for="user" class="form-label">
-                Người tạo <span class="text-danger">*</span>
-              </label>
-              <form:select path="user.username" class="form-select" id="user" required="true">
-                <option value="">-- Chọn người dùng --</option>
-                <c:forEach var="u" items="${users}">
-                  <option value="${u.username}"
-                    ${category.user.username == u.username ? 'selected' : ''}>
-                      ${u.username} - ${u.fullname}
-                  </option>
-                </c:forEach>
-              </form:select>
             </div>
 
             <div class="mb-3">
@@ -101,10 +85,6 @@
                 <i class="fas fa-arrow-left"></i> Quay lại
               </a>
               <div>
-                <button type="button" class="btn btn-danger me-2"
-                        onclick="confirmDelete(${category.id})">
-                  <i class="fas fa-trash"></i> Xóa
-                </button>
                 <button type="submit" class="btn btn-warning">
                   <i class="fas fa-save"></i> Cập nhật
                 </button>
@@ -116,17 +96,3 @@
     </div>
   </div>
 </div>
-
-<!-- Form xóa ẩn -->
-<form id="deleteForm" method="post" action="${pageContext.request.contextPath}/admin/categories/delete">
-  <input type="hidden" name="id" id="deleteId">
-</form>
-
-<script>
-  function confirmDelete(id) {
-    if (confirm('Bạn có chắc chắn muốn xóa danh mục này?')) {
-      document.getElementById('deleteId').value = id;
-      document.getElementById('deleteForm').submit();
-    }
-  }
-</script>

@@ -21,19 +21,27 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
 
     List<Product> findByCategories_Id(Long categoryId);
 
+    long countByVendor_IdAndStockLessThanEqual(Long vendorId, Integer stock);
+
     @Query("""
         SELECT p FROM Product p
         WHERE p.nameVi LIKE %:keyword%
            OR p.nameEn LIKE %:keyword%
     """)
     List<Product> searchByName(@Param("keyword") String keyword);
-    @Query("SELECT p FROM Product p WHERE " +
+    @Query("SELECT p FROM Product p JOIN p.categories c WHERE " +
             "(:minPrice IS NULL OR p.price >= :minPrice) AND " +
             "(:maxPrice IS NULL OR p.price <= :maxPrice) AND " +
-            "(:vendorId IS NULL OR p.vendor.id = :vendorId)")
+            "(:vendorId IS NULL OR p.vendor.id = :vendorId) AND " +
+            "(:categoryId IS NULL OR c.id = :categoryId) AND " +
+            "(:keyword IS NULL OR p.nameVi LIKE %:keyword% OR p.nameEn LIKE %:keyword%)")
     List<Product> filterProducts(
+            @Param("keyword") String keyword,
             @Param("minPrice") Double minPrice,
             @Param("maxPrice") Double maxPrice,
-            @Param("vendorId") Long vendorId
+            @Param("vendorId") Long vendorId,
+            @Param("categoryId") Long categoryId
     );
+
+    List<Product> findTop4ByCategoriesIdAndIdNot(Long categoryId, Long productId);
 }

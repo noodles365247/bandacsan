@@ -13,6 +13,7 @@ import java.util.Optional;
 public interface VendorRepository extends JpaRepository<Vendor, Long> {
 
     Optional<Vendor> findVendorByUser_Id(Long userId);
+    Optional<Vendor> findByUser(vn.edu.hcmute.springboot3_4_12.entity.User user);
     @Query("SELECT v FROM Vendor v JOIN FETCH v.user")
     List<Vendor> findAllWithUser();
 }

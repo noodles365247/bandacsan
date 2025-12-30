@@ -20,22 +20,6 @@
             </div>
           </c:if>
 
-          <!-- Form tìm kiếm -->
-          <form method="get" action="${pageContext.request.contextPath}/admin/categories" class="mb-4">
-            <div class="row">
-              <div class="col-md-10">
-                <input type="text" name="q" class="form-control"
-                       placeholder="Tìm kiếm theo tên danh mục..."
-                       value="${q}">
-              </div>
-              <div class="col-md-2">
-                <button type="submit" class="btn btn-info w-100">
-                  <i class="fas fa-search"></i> Tìm kiếm
-                </button>
-              </div>
-            </div>
-          </form>
-
           <!-- Bảng danh sách -->
           <div class="table-responsive">
             <table class="table table-hover table-bordered">
@@ -43,9 +27,8 @@
               <tr>
                 <th width="5%">ID</th>
                 <th width="10%">Hình ảnh</th>
-                <th width="20%">Tên danh mục</th>
-                <th width="15%">Mã danh mục</th>
-                <th width="15%">Người tạo</th>
+                <th width="25%">Tên danh mục (Vi)</th>
+                <th width="25%">Tên danh mục (En)</th>
                 <th width="10%">Trạng thái</th>
                 <th width="15%">Thao tác</th>
               </tr>
@@ -54,7 +37,7 @@
               <c:choose>
                 <c:when test="${empty categories}">
                   <tr>
-                    <td colspan="7" class="text-center text-muted py-4">
+                    <td colspan="6" class="text-center text-muted py-4">
                       <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
                       Không có dữ liệu
                     </td>
@@ -66,11 +49,11 @@
                       <td>${cat.id}</td>
                       <td>
                         <c:choose>
-                          <c:when test="${not empty cat.images}">
-                            <img src="${cat.images}"
+                          <c:when test="${not empty cat.image}">
+                            <img src="/uploads/${cat.image}"
                                  class="img-thumbnail"
                                  style="width: 60px; height: 60px; object-fit: cover;"
-                                 alt="${cat.categoryName}">
+                                 alt="${cat.nameVi}">
                           </c:when>
                           <c:otherwise>
                             <div class="bg-secondary text-white d-flex align-items-center justify-content-center"
@@ -80,13 +63,8 @@
                           </c:otherwise>
                         </c:choose>
                       </td>
-                      <td><strong>${cat.categoryName}</strong></td>
-                      <td><code>${cat.categorycode}</code></td>
-                      <td>
-                        <c:if test="${not empty cat.user}">
-                          <i class="fas fa-user"></i> ${cat.user.username}
-                        </c:if>
-                      </td>
+                      <td><strong>${cat.nameVi}</strong></td>
+                      <td>${cat.nameEn}</td>
                       <td>
                         <c:choose>
                           <c:when test="${cat.status}">

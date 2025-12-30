@@ -10,9 +10,16 @@ public class CustomSiteMeshFilter extends ConfigurableSiteMeshFilter{
 	@Override
 	protected void applyCustomConfiguration(SiteMeshFilterBuilder builder) {
 		// Decorator mặc định cho user
-		builder.addDecoratorPath("/*", "/user-decorator.jsp");
+		builder.addDecoratorPath("/*", "/WEB-INF/decorators/main-decorator.jsp");
 
 		// Decorator cho admin
-		builder.addDecoratorPath("/admin/*", "/admin-decorator.jsp");
+		builder.addDecoratorPath("/admin/*", "/WEB-INF/decorators/admin-decorator.jsp");
+		
+		// Exclude
+		builder.addExcludedPath("/api/*");
+		builder.addExcludedPath("/resources/*");
+		builder.addExcludedPath("/static/*");
+		builder.addExcludedPath("/login");
+		builder.addExcludedPath("/register");
 	}
 }

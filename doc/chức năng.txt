@@ -1,0 +1,37 @@
+Dưới đây là tổng kết các chức năng chính của dự án dựa trên sơ đồ thực thể (ERD) trong README và cấu trúc cơ sở dữ liệu:
+
+Dự án: lapTrinhWebNhom6 — Ứng dụng bán hàng / thương mại điện tử cơ bản
+
+Chức năng chính (tóm tắt)
+- Quản lý người dùng
+  - Lưu trữ thông tin user (username, password, fullname, sdt, status).
+  - Phân quyền theo role (role gồm name, code) — hỗ trợ ít nhất các vai trò như admin/khách hàng/nhân viên.
+- Quản lý vai trò (role)
+  - Tạo/ sửa/ xóa vai trò và gán vai trò cho người dùng.
+- Quản lý danh mục sản phẩm (category)
+  - Danh mục có tên, ảnh, icon và cấu trúc phân cấp (ParentID) — hỗ trợ danh mục cha / con.
+- Quản lý thương hiệu (brand)
+  - Lưu BrandName, Description, ImageLink.
+- Quản lý sản phẩm (product)
+  - Thông tin sản phẩm: tên, mô tả, giá, số lượng (Amount), liên kết tới Category và Brand.
+  - Mỗi sản phẩm có thể có nhiều hình ảnh liên quan (bảng image).
+- Ảnh sản phẩm (image)
+  - Lưu đường dẫn ảnh và liên kết tới product để hiển thị nhiều ảnh cho 1 sản phẩm.
+- Giỏ hàng / Đặt hàng (hóa đơn)
+  - Bảng bill lưu UserID, Date, TotalPrice, ShippingAddress, Note, Status — quản lý đơn hàng/hóa đơn.
+  - orderitem lưu chi tiết từng mặt hàng trong hóa đơn (BillID, ProductID, Quantity).
+- Khuyến mãi (promotion)
+  - Liên kết promotion với product, có StartDate, EndDate và SaleOff — hỗ trợ giảm giá theo khoảng thời gian.
+- Mối quan hệ dữ liệu hỗ trợ các nghiệp vụ chính
+  - Duyệt danh mục/thuộc tính sản phẩm theo category/brand, hiển thị nhiều ảnh/khuyến mãi cho sản phẩm.
+  - Người dùng tạo nhiều hóa đơn; mỗi hóa đơn có nhiều order item.
+
+Gợi ý kiểm tra/triển khai nhanh
+- Xem README để thấy ERD và mô tả bảng: https://github.com/lequocvan281203/lapTrinhWebNhom6/blob/main/README.md
+- Có pom.xml → dự án Java (Maven) — có thể chạy/biên dịch bằng Maven/IDE (Eclipse, IntelliJ).
+- Thư mục Database/ và src/ chứa tài nguyên/ mã nguồn (mở src để xem controller, service, view nếu muốn kiểm tra chi tiết).
+
+Nếu bạn muốn, tôi có thể:
+- Liệt kê chi tiết các endpoint / chức năng trong mã nguồn (cần mở thư mục src).
+- Viết hướng dẫn chạy dự án (build, cấu hình DB).
+- Sinh báo cáo chức năng bằng tiếng Việt chi tiết hơn cho từng role (admin/customer).

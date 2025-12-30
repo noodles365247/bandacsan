@@ -12,63 +12,49 @@
           </h3>
         </div>
         <div class="card-body">
+          <c:if test="${not empty error}">
+              <div class="alert alert-danger">${error}</div>
+          </c:if>
+
           <form:form method="post"
                      action="${pageContext.request.contextPath}/admin/categories/save"
-                     modelAttribute="category">
+                     modelAttribute="category"
+                     enctype="multipart/form-data">
 
             <div class="mb-3">
-              <label for="categoryName" class="form-label">
-                Tên danh mục <span class="text-danger">*</span>
+              <label for="nameVi" class="form-label">
+                Tên danh mục (Tiếng Việt) <span class="text-danger">*</span>
               </label>
-              <form:input path="categoryName"
+              <form:input path="nameVi"
                           class="form-control"
-                          id="categoryName"
-                          placeholder="Nhập tên danh mục"
+                          id="nameVi"
+                          placeholder="Nhập tên danh mục (VN)"
                           required="true"/>
+              <form:errors path="nameVi" cssClass="text-danger small"/>
             </div>
 
             <div class="mb-3">
-              <label for="categorycode" class="form-label">
-                Mã danh mục <span class="text-danger">*</span>
+              <label for="nameEn" class="form-label">
+                Tên danh mục (Tiếng Anh)
               </label>
-              <form:input path="categorycode"
+              <form:input path="nameEn"
                           class="form-control"
-                          id="categorycode"
-                          placeholder="Nhập mã danh mục"
-                          required="true"/>
-              <small class="form-text text-muted">
-                Mã danh mục không chứa khoảng trắng, ký tự đặc biệt
-              </small>
+                          id="nameEn"
+                          placeholder="Nhập tên danh mục (EN)"/>
+              <form:errors path="nameEn" cssClass="text-danger small"/>
             </div>
 
             <div class="mb-3">
-              <label for="images" class="form-label">URL Hình ảnh</label>
-              <form:input path="images"
-                          class="form-control"
-                          id="images"
-                          placeholder="https://example.com/image.jpg"/>
-              <small class="form-text text-muted">
-                Nhập đường dẫn URL của hình ảnh
-              </small>
-            </div>
-
-            <div class="mb-3">
-              <label for="user" class="form-label">
-                Người tạo <span class="text-danger">*</span>
-              </label>
-              <form:select path="user.username" class="form-select" id="user" required="true">
-                <option value="">-- Chọn người dùng --</option>
-                <c:forEach var="u" items="${users}">
-                  <option value="${u.username}">${u.username} - ${u.fullname}</option>
-                </c:forEach>
-              </form:select>
+              <label for="imageFile" class="form-label">Hình ảnh</label>
+              <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*">
             </div>
 
             <div class="mb-3">
               <div class="form-check form-switch">
                 <form:checkbox path="status"
                                class="form-check-input"
-                               id="status"/>
+                               id="status"
+                               checked="checked"/>
                 <label class="form-check-label" for="status">
                   Trạng thái hoạt động
                 </label>

@@ -15,15 +15,17 @@
   <tbody>
   <c:forEach var="v" items="${videos}">
     <tr>
-      <td>${v.videoId}</td>
+      <td>${v.id}</td>
       <td>${v.title}</td>
-      <td>${v.poster}</td>
+      <td>
+          <img src="${v.poster}" alt="" style="height: 50px;">
+      </td>
       <td>${v.views}</td>
       <td>${v.active}</td>
 
       <td>
-        <a href="/admin/videos/edit/${v.videoId}" class="btn btn-warning btn-sm">Sửa</a>
-        <a href="/admin/videos/delete/${v.videoId}" class="btn btn-danger btn-sm"
+        <a href="/admin/videos/edit/${v.id}" class="btn btn-warning btn-sm">Sửa</a>
+        <a href="/admin/videos/delete/${v.id}" class="btn btn-danger btn-sm"
            onclick="return confirm('Xóa video?')">Xóa</a>
       </td>
     </tr>

@@ -21,7 +21,8 @@ public class Category {
 
     private String nameVi;
     private String nameEn;
-
+    private String image;
+    private Boolean status;
 
     @ToString.Exclude
     @ManyToMany(mappedBy = "categories")

@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.hcmute.springboot3_4_12.dto.CategoryRequestDTO;
 import vn.edu.hcmute.springboot3_4_12.dto.CategoryResponseDTO;
-import vn.edu.hcmute.springboot3_4_12.service.impl.CategoryService;
+import vn.edu.hcmute.springboot3_4_12.service.ICategoryService;
 
 import java.util.List;
 import java.util.Set;
@@ -17,7 +17,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class CategoryController {
 
-    private final CategoryService categoryService;
+    private final ICategoryService categoryService;
 
     @GetMapping
     public ResponseEntity<List<CategoryResponseDTO>> getAll() {

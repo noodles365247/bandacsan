@@ -1,0 +1,355 @@
+toolName: todo_write
+            
+status: success
+          
+Todos updated: 1 items
+          
+Say hi ANCNT,
+
+Dựa trên tài liệu `cấu trúc.md` và `Overview.md` bạn cung cấp, tôi xin trình bày **KẾ HOẠCH THIẾT KẾ CHI TIẾT GIAO DIỆN (UI/UX) & LUỒNG XỬ LÝ** cho hệ thống website đặc sản.
+
+Kế hoạch này tuân thủ kiến trúc **Spring Boot 3 + JSP + SiteMesh 3 + Spring Security** và được chia theo 4 Role chính: **Guest, Customer, Vendor, Admin**.
+
+---
+
+### 1. NHÓM PAGE CHO KHÁCH (GUEST)
+*Quyền truy cập: Tất cả mọi người (PermitAll)*
+
+#### 1.1. Trang Chủ (Home Page)
+*   **Tên file JSP**: `index.jsp`
+*   **URL Mapping**: `/` hoặc `/home`
+*   **Role**: All (Guest)
+*   **Mục đích**: Trang đích giới thiệu tổng quan, thu hút người dùng và điều hướng chính.
+*   **Chức năng chính**:
+    *   Hiển thị Banner/Slider khuyến mãi.
+    *   Danh sách "Sản phẩm nổi bật" (Top rated/Best seller).
+    *   Danh sách "Đặc sản theo vùng miền" (Bắc/Trung/Nam).
+    *   Bài viết Blog mới nhất.
+*   **Dữ liệu hiển thị**:
+    *   `products` (list limit 8-10 items).
+    *   `categories` (list all).
+    *   `blogs` (list limit 3 items).
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: Không.
+
+#### 1.2. Đăng Nhập (Login)
+*   **Tên file JSP**: `login.jsp`
+*   **URL Mapping**: `/login`
+*   **Role**: Anonymous (Chưa đăng nhập)
+*   **Mục đích**: Xác thực người dùng để truy cập các chức năng bảo mật.
+*   **Chức năng chính**:
+    *   Form nhập Username/Password.
+    *   Link "Quên mật khẩu", "Đăng ký ngay".
+    *   Thông báo lỗi đăng nhập (Bad credentials).
+*   **Dữ liệu thao tác**:
+    *   POST request tới `/login` (Spring Security xử lý).
+*   **Decorator**: `main-decorator` (hoặc `none` nếu muốn giao diện riêng biệt).
+*   **Phụ thuộc**: Không.
+
+#### 1.3. Đăng Ký (Register)
+*   **Tên file JSP**: `register.jsp`
+*   **URL Mapping**: `/register`
+*   **Role**: Anonymous
+*   **Mục đích**: Tạo tài khoản mới cho Customer hoặc Vendor.
+*   **Chức năng chính**:
+    *   Form nhập thông tin (Email, Username, Password, Confirm Password).
+    *   **Logic nghiệp vụ**: Gửi OTP về email để xác thực.
+    *   Form nhập mã OTP (có thể tách ra step 2 hoặc popup).
+*   **Dữ liệu thao tác**:
+    *   Insert vào bảng `users`.
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: Email Service (OTP).
+
+#### 1.4. Danh Sách Sản Phẩm (Product List)
+*   **Tên file JSP**: `product-list.jsp`
+*   **URL Mapping**: `/products` (hoặc `/category/{slug}`)
+*   **Role**: All
+*   **Mục đích**: Tìm kiếm và duyệt sản phẩm.
+*   **Chức năng chính**:
+    *   Hiển thị lưới sản phẩm (Grid view).
+    *   Bộ lọc (Filter): Theo danh mục, Khoảng giá.
+    *   Sắp xếp (Sort): Giá tăng/giảm, Mới nhất.
+    *   Phân trang (Pagination).
+*   **Dữ liệu hiển thị**:
+    *   `products` (Page<Product>), `categories`, `ratings` (avg stars).
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: Không.
+
+#### 1.5. Chi Tiết Sản Phẩm (Product Detail)
+*   **Tên file JSP**: `product-detail.jsp`
+*   **URL Mapping**: `/products/{id}`
+*   **Role**: All
+*   **Mục đích**: Cung cấp thông tin đầy đủ để thuyết phục mua hàng.
+*   **Chức năng chính**:
+    *   Slider ảnh sản phẩm (ảnh chính + thumbnail).
+    *   Thông tin: Giá, Mô tả, Tình trạng kho (`stock`).
+    *   Thông tin Shop (Vendor) bán sản phẩm này.
+    *   Nút "Thêm vào giỏ" (Add to Cart) & "Mua ngay".
+    *   **Danh sách đánh giá & bình luận** (Rating & Comment).
+    *   Nút "Chat với người bán" (Redirect login nếu chưa đăng nhập).
+*   **Dữ liệu hiển thị**:
+    *   `products` (detail), `images`, `vendors`, `ratings` (list).
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: `product-list.jsp` (link từ danh sách).
+
+#### 1.6. Danh Sách & Chi Tiết Blog
+*   **Tên file JSP**: `blog-list.jsp`, `blog-detail.jsp`
+*   **URL Mapping**: `/blogs`, `/blogs/{id}`
+*   **Role**: All
+*   **Mục đích**: Content Marketing, SEO, giới thiệu văn hóa.
+*   **Chức năng chính**:
+    *   List: Danh sách bài viết có phân trang.
+    *   Detail: Nội dung bài viết (HTML), Sản phẩm liên quan được nhắc trong bài.
+*   **Dữ liệu hiển thị**:
+    *   `blogs`, `products` (related).
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: Không.
+
+---
+
+### 2. NHÓM PAGE CHO KHÁCH HÀNG (USER / CUSTOMER)
+*Quyền truy cập: Role USER*
+
+#### 2.1. Giỏ Hàng (Cart)
+*   **Tên file JSP**: `cart.jsp`
+*   **URL Mapping**: `/cart`
+*   **Role**: USER
+*   **Mục đích**: Xem lại các sản phẩm đã chọn trước khi thanh toán.
+*   **Chức năng chính**:
+    *   Liệt kê danh sách Item (Ảnh, Tên, Giá, Số lượng).
+    *   Cập nhật số lượng (AJAX hoặc Form submit).
+    *   Xóa sản phẩm khỏi giỏ.
+    *   Hiển thị Tổng tiền tạm tính.
+*   **Dữ liệu hiển thị/thao tác**:
+    *   `cart`, `cart_items`, `products`.
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: Không.
+
+#### 2.2. Thanh Toán (Checkout)
+*   **Tên file JSP**: `checkout.jsp`
+*   **URL Mapping**: `/checkout`
+*   **Role**: USER
+*   **Mục đích**: Nhập thông tin giao hàng và chọn phương thức thanh toán.
+*   **Chức năng chính**:
+    *   Form thông tin người nhận (Tên, SĐT, Địa chỉ - load từ Profile nếu có).
+    *   Chọn phương thức thanh toán: COD (Tiền mặt) hoặc VNPAY.
+    *   Xác nhận đặt hàng (Place Order).
+*   **Dữ liệu thao tác**:
+    *   Tạo mới bản ghi `orders`, `order_items`, `payments`.
+    *   Xóa `cart_items` tương ứng.
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: `cart.jsp`.
+
+#### 2.3. Hồ Sơ Cá Nhân (Profile)
+*   **Tên file JSP**: `profile.jsp`
+*   **URL Mapping**: `/user/profile`
+*   **Role**: USER (và các role khác)
+*   **Mục đích**: Quản lý thông tin cá nhân.
+*   **Chức năng chính**:
+    *   Cập nhật thông tin: Họ tên, Avatar, SĐT.
+    *   Đổi mật khẩu.
+    *   Quản lý sổ địa chỉ nhận hàng.
+*   **Dữ liệu thao tác**:
+    *   Update bảng `users`.
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: Không.
+
+#### 2.4. Lịch Sử Đơn Hàng (Order History)
+*   **Tên file JSP**: `order-history.jsp`
+*   **URL Mapping**: `/user/orders`
+*   **Role**: USER
+*   **Mục đích**: Xem danh sách các đơn hàng đã mua.
+*   **Chức năng chính**:
+    *   Bảng danh sách đơn hàng (Mã đơn, Ngày đặt, Tổng tiền, Trạng thái).
+    *   Link xem chi tiết / theo dõi đơn hàng.
+*   **Dữ liệu hiển thị**:
+    *   `orders` (filter by `user_id`).
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: Không.
+
+#### 2.5. Theo Dõi Đơn Hàng (Order Tracking)
+*   **Tên file JSP**: `order-tracking.jsp`
+*   **URL Mapping**: `/user/orders/{id}/track`
+*   **Role**: USER
+*   **Mục đích**: Xem trạng thái chi tiết của 1 đơn hàng cụ thể.
+*   **Chức năng chính**:
+    *   Timeline 5 bước: Pending → Processing → Shipping → Delivered / Cancelled.
+    *   Danh sách sản phẩm trong đơn.
+    *   **Nút Đánh giá (Rating)**: Chỉ hiện khi trạng thái là Delivered.
+*   **Dữ liệu hiển thị**:
+    *   `orders`, `order_items`.
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: `order-history.jsp`.
+
+#### 2.6. Chat Với Vendor (Chat Customer)
+*   **Tên file JSP**: `chat-customer.jsp`
+*   **URL Mapping**: `/user/chat` (hoặc `/user/chat/{vendorId}`)
+*   **Role**: USER
+*   **Mục đích**: Giao tiếp thời gian thực với người bán.
+*   **Chức năng chính**:
+    *   Giao diện khung chat (Bên trái: List Vendor đã chat, Bên phải: Nội dung).
+    *   Gửi tin nhắn văn bản/hình ảnh.
+*   **Dữ liệu hiển thị/thao tác**:
+    *   `chat_rooms`, `chat_messages`.
+    *   WebSocket endpoint.
+*   **Decorator**: `main-decorator`
+*   **Phụ thuộc**: WebSocket Config.
+
+---
+
+### 3. NHÓM PAGE CHO NGƯỜI BÁN (VENDOR)
+*Quyền truy cập: Role VENDOR*
+
+#### 3.1. Vendor Dashboard
+*   **Tên file JSP**: `vendor-dashboard.jsp`
+*   **URL Mapping**: `/vendor/dashboard`
+*   **Role**: VENDOR
+*   **Mục đích**: Tổng quan tình hình kinh doanh của shop.
+*   **Chức năng chính**:
+    *   Thẻ thống kê: Tổng đơn hàng, Doanh thu hôm nay, Sản phẩm hết hàng.
+    *   Biểu đồ doanh thu (Chart).
+    *   Danh sách đơn hàng mới cần xử lý.
+*   **Dữ liệu hiển thị**:
+    *   `orders` (của shop), `vendor_revenue`.
+*   **Decorator**: `admin-decorator` (Dùng chung layout quản trị).
+*   **Phụ thuộc**: Không.
+
+#### 3.2. Quản Lý Sản Phẩm (Product Management)
+*   **Tên file JSP**: `product-management.jsp`
+*   **URL Mapping**: `/vendor/products`
+*   **Role**: VENDOR
+*   **Mục đích**: CRUD sản phẩm.
+*   **Chức năng chính**:
+    *   Bảng danh sách sản phẩm (Ảnh, Tên, Giá, Tồn kho, Hành động).
+    *   Nút "Thêm sản phẩm mới" (Mở Modal hoặc trang riêng).
+    *   Form thêm/sửa: Nhập thông tin, Upload nhiều ảnh (`images`).
+    *   Xóa (Soft delete) hoặc Ẩn sản phẩm.
+*   **Dữ liệu thao tác**:
+    *   `products`, `images`, `categories` (chọn danh mục).
+*   **Decorator**: `admin-decorator`
+*   **Phụ thuộc**: Không.
+
+#### 3.3. Quản Lý Đơn Hàng (Order Management)
+*   **Tên file JSP**: `order-management.jsp`
+*   **URL Mapping**: `/vendor/orders`
+*   **Role**: VENDOR
+*   **Mục đích**: Xử lý quy trình đơn hàng.
+*   **Chức năng chính**:
+    *   Danh sách đơn hàng lọc theo trạng thái (Pending, Shipping...).
+    *   Hành động: Duyệt đơn (Pending -> Processing), Giao hàng (Processing -> Shipping).
+    *   Xem chi tiết đơn hàng (người mua, địa chỉ).
+*   **Dữ liệu thao tác**:
+    *   Update status bảng `orders`.
+*   **Decorator**: `admin-decorator`
+*   **Phụ thuộc**: Không.
+
+#### 3.4. Quản Lý Shop (Shop Management)
+*   **Tên file JSP**: `shop-management.jsp`
+*   **URL Mapping**: `/vendor/shop`
+*   **Role**: VENDOR
+*   **Mục đích**: Thiết lập thông tin cửa hàng hiển thị cho khách.
+*   **Chức năng chính**:
+    *   Cập nhật: Tên shop, Logo, Mô tả, Địa chỉ kho.
+*   **Dữ liệu thao tác**:
+    *   Update bảng `vendors`.
+*   **Decorator**: `admin-decorator`
+*   **Phụ thuộc**: Không.
+
+#### 3.5. Chat Với Khách (Chat Vendor)
+*   **Tên file JSP**: `chat-vendor.jsp`
+*   **URL Mapping**: `/vendor/chat`
+*   **Role**: VENDOR
+*   **Mục đích**: Hỗ trợ khách hàng.
+*   **Chức năng chính**:
+    *   Danh sách các khách hàng đang nhắn tin.
+    *   Trả lời tin nhắn.
+*   **Dữ liệu hiển thị**:
+    *   `chat_rooms` (lọc theo `vendor_id`).
+*   **Decorator**: `admin-decorator`
+*   **Phụ thuộc**: WebSocket.
+
+#### 3.6. Viết Blog (Blog Editor)
+*   **Tên file JSP**: `blog-editor.jsp`
+*   **URL Mapping**: `/vendor/blogs/create`
+*   **Role**: VENDOR
+*   **Mục đích**: Marketing qua nội dung.
+*   **Chức năng chính**:
+    *   Trình soạn thảo văn bản (CKEditor/TinyMCE).
+    *   Chọn sản phẩm liên kết vào bài viết.
+*   **Dữ liệu thao tác**:
+    *   `blogs`, `blog_product`.
+*   **Decorator**: `admin-decorator`
+*   **Phụ thuộc**: Không.
+
+---
+
+### 4. NHÓM PAGE CHO QUẢN TRỊ VIÊN (ADMIN)
+*Quyền truy cập: Role ADMIN*
+
+#### 4.1. Admin Dashboard
+*   **Tên file JSP**: `admin-dashboard.jsp`
+*   **URL Mapping**: `/admin/dashboard`
+*   **Role**: ADMIN
+*   **Mục đích**: Cái nhìn toàn cảnh hệ thống.
+*   **Chức năng chính**:
+    *   Thống kê: Tổng User, Tổng Vendor, Tổng Doanh thu toàn sàn.
+    *   Biểu đồ tăng trưởng.
+*   **Decorator**: `admin-decorator`
+
+#### 4.2. Quản Lý Người Dùng (User Management)
+*   **Tên file JSP**: `user-management.jsp`
+*   **URL Mapping**: `/admin/users`
+*   **Role**: ADMIN
+*   **Mục đích**: Kiểm soát tài khoản.
+*   **Chức năng chính**:
+    *   Danh sách User (phân trang).
+    *   Khóa/Mở khóa tài khoản.
+    *   Cấp quyền (nếu cần).
+*   **Dữ liệu thao tác**:
+    *   `users`.
+*   **Decorator**: `admin-decorator`
+
+#### 4.3. Quản Lý Danh Mục (Category Management)
+*   **Tên file JSP**: `category-management.jsp`
+*   **URL Mapping**: `/admin/categories`
+*   **Role**: ADMIN
+*   **Mục đích**: Cấu hình danh mục sản phẩm.
+*   **Chức năng chính**:
+    *   CRUD Danh mục (Tên Tiếng Việt/Anh).
+*   **Dữ liệu thao tác**:
+    *   `categories`.
+*   **Decorator**: `admin-decorator`
+
+#### 4.4. Kiểm Duyệt Nội Dung (Content Moderation)
+*   **Tên file JSP**: `content-moderation.jsp`
+*   **URL Mapping**: `/admin/moderation`
+*   **Role**: ADMIN
+*   **Mục đích**: Đảm bảo chất lượng nội dung.
+*   **Chức năng chính**:
+    *   Duyệt bài Blog.
+    *   Duyệt Sản phẩm (nếu quy trình yêu cầu).
+*   **Decorator**: `admin-decorator`
+
+---
+
+### 5. TỔNG HỢP & CHECKLIST ƯU TIÊN
+
+Dưới đây là thứ tự triển khai đề xuất để đảm bảo luồng dữ liệu logic:
+
+#### Giai đoạn 1: Core System (Nền tảng)
+1.  [ ] `main-decorator.jsp` & `admin-decorator.jsp` (Layout).
+2.  [ ] `index.jsp` (Home).
+3.  [ ] `login.jsp` & `register.jsp` (Auth).
+4.  [ ] `product-list.jsp` & `product-detail.jsp` (Display).
+
+#### Giai đoạn 2: Business Logic (Mua bán)
+5.  [ ] `cart.jsp` (Giỏ hàng - DB based).
+6.  [ ] `checkout.jsp` (Đặt hàng).
+7.  [ ] `order-history.jsp` & `order-tracking.jsp` (User theo dõi).
+8.  [ ] `vendor-dashboard.jsp` & `order-management.jsp` (Vendor xử lý đơn).
+9.  [ ] `product-management.jsp` (Vendor đăng bài).
+
+#### Giai đoạn 3: Advanced Features (Nâng cao)
+10. [ ] `chat-customer.jsp` & `chat-vendor.jsp` (Realtime).
+11. [ ] `blog-list.jsp` & `blog-detail.jsp` (Content).
+12. [ ] `admin-dashboard.jsp` & Management pages (Quản trị).

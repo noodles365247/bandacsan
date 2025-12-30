@@ -31,4 +31,17 @@ public interface IProductService {
 
     // Hàm bổ trợ để map Entity sang DTO và xử lý danh sách ảnh
     ProductResponseDTO convertToResponseDTO(Product product);
+
+    List<Product> getProductsByVendor(String vendorUsername);
+    Product getProductByIdForVendor(Long id, String vendorUsername);
+    void deleteProduct(Long id, String vendorUsername);
+    
+    long countOutOfStockProducts(String vendorUsername);
+    long count();
+
+    List<ProductResponseDTO> getFeaturedProducts();
+
+    Page<ProductResponseDTO> filterProducts(String keyword, Double minPrice, Double maxPrice, Long vendorId, Long categoryId, Pageable pageable);
+
+    List<ProductResponseDTO> getSimilarProducts(Long productId);
 }
