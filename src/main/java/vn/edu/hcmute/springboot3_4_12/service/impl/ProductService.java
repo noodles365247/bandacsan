@@ -43,9 +43,21 @@ public class ProductService implements IProductService {
 
     @Override
     public ProductResponseDTO findById(Long id) {
+<<<<<<< HEAD
         return productRepository.findById(id)
                 .map(this::convertToResponseDTO)
                 .orElse(null);
+=======
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm id = " + id));
+        ProductResponseDTO productResponseDTO = convertToResponseDTO(product);
+        // convertToResponseDTO đã xử lý categories, không cần xử lý lại
+        // Đảm bảo categories không null
+        if (productResponseDTO.getCategories() == null) {
+            productResponseDTO.setCategories(new ArrayList<>());
+        }
+        return productResponseDTO;
+>>>>>>> e9aaf993b6546e21cdf19c56b2a1407e6ae9e43f
     }
 
     @Override
@@ -92,6 +104,7 @@ public class ProductService implements IProductService {
 
     @Override
     public ProductResponseDTO convertToResponseDTO(Product product) {
+<<<<<<< HEAD
         ProductResponseDTO dto = new ProductResponseDTO();
         dto.setId(product.getId());
         dto.setNameVi(product.getNameVi());
@@ -108,6 +121,25 @@ public class ProductService implements IProductService {
             dto.setImageUrls(product.getImages().stream()
                     .map(vn.edu.hcmute.springboot3_4_12.entity.Image::getUrl)
                     .collect(Collectors.toList()));
+=======
+        ProductResponseDTO dto = productMapper.toResponseDTO(product);
+        
+        // Đảm bảo imageUrls luôn là một List, không phải null
+        if (product.getImages() != null && !product.getImages().isEmpty()) {
+            List<String> urls = product.getImages().stream()
+                    .map(Image::getUrl)
+                    .filter(url -> url != null && !url.isEmpty())
+                    .collect(Collectors.toList());
+            dto.setImageUrls(urls);
+        } else {
+            // Đảm bảo luôn có một List rỗng thay vì null
+            dto.setImageUrls(new ArrayList<>());
+        }
+        
+        // Đảm bảo categories luôn là một List, không phải null
+        if (dto.getCategories() == null) {
+            dto.setCategories(new ArrayList<>());
+>>>>>>> e9aaf993b6546e21cdf19c56b2a1407e6ae9e43f
         }
         
         return dto;
