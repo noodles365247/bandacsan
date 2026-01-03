@@ -66,7 +66,7 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="categoryId" value="${cat.id}" id="cat${cat.id}" ${categoryId == cat.id ? 'checked' : ''} onchange="this.form.submit()">
                                     <label class="form-check-label" for="cat${cat.id}">
-                                        ${cat.name}
+                                        ${cat.nameVi}
                                     </label>
                                 </div>
                             </c:forEach>
@@ -87,7 +87,7 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="vendorId" value="${v.id}" id="ven${v.id}" ${vendorId == v.id ? 'checked' : ''} onchange="this.form.submit()">
                                     <label class="form-check-label" for="ven${v.id}">
-                                        ${v.name}
+                                        ${v.shopName}
                                     </label>
                                 </div>
                             </c:forEach>

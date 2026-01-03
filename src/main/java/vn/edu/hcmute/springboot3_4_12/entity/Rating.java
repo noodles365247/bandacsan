@@ -41,6 +41,10 @@ public class Rating {
         createdAt = LocalDateTime.now();
     }
 
+    public java.util.Date getDate() {
+        return createdAt != null ? java.util.Date.from(createdAt.atZone(java.time.ZoneId.systemDefault()).toInstant()) : null;
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public User getUser() { return user; }

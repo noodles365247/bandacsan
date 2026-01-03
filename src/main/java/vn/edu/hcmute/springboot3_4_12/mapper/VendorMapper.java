@@ -20,6 +20,7 @@ public interface VendorMapper {
     // Ánh xạ từ Entity sang ResponseDTO
     @Mapping(target = "username", source = "user.username")
     @Mapping(target = "userEmail", source = "user.email")
+    @Mapping(target = "userFullname", source = "user.fullname")
     VendorResponseDTO toResponseDTO(Vendor vendor);
 
     // Cập nhật Entity hiện có từ DTO (không ghi đè ID)

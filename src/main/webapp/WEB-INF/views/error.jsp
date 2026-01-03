@@ -86,6 +86,12 @@
                 ${error != null ? error : 'Có lỗi xảy ra'}
             </div>
             
+            <c:if test="${not empty exception}">
+                <div class="text-start bg-light p-3 mb-3 overflow-auto" style="max-height: 200px; font-size: 0.8rem;">
+                    <pre>${exception}</pre>
+                </div>
+            </c:if>
+
             <c:if test="${not empty message || not empty path}">
                 <div class="error-details">
                     <c:if test="${not empty message}">

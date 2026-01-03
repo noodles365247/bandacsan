@@ -4,6 +4,12 @@
 <html>
 <head>
     <title>Đăng nhập - Đặc Sản Quê Hương</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Site CSS -->
+    <link href="<c:url value='/resources/css/site.css'/>" rel="stylesheet"/>
 </head>
 <body>
 
@@ -51,12 +57,16 @@
                     </div>
                 </div>
                 
+                <div class="mb-3 d-flex justify-content-between align-items-center">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="remember-me" name="remember-me">
+                        <label class="form-check-label" for="remember-me">Ghi nhớ đăng nhập</label>
+                    </div>
+                    <a href="#" class="text-decoration-none small">Quên mật khẩu?</a>
+                </div>
+
                 <div class="d-grid gap-2">
                     <button class="btn btn-success btn-lg" type="submit">Đăng nhập</button>
-                </div>
-                
-                <div class="text-center mt-3">
-                    <a href="#" class="text-decoration-none small">Quên mật khẩu?</a>
                 </div>
             </form>
         </div>

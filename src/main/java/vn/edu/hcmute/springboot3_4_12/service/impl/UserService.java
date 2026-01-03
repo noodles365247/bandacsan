@@ -30,6 +30,7 @@ public class UserService implements IUserService {
         user.setEmail(dto.getEmail());
         user.setFullname(dto.getFullname());
         user.setPhone(dto.getPhone());
+        user.setAddress(dto.getAddress());
         user.setRole(dto.getRole() != null ? dto.getRole() : "CUSTOMER");
         
         userRepository.save(user);
@@ -65,6 +66,7 @@ public class UserService implements IUserService {
         if (dto.getEmail() != null) user.setEmail(dto.getEmail());
         if (dto.getFullname() != null) user.setFullname(dto.getFullname());
         if (dto.getPhone() != null) user.setPhone(dto.getPhone());
+        if (dto.getAddress() != null) user.setAddress(dto.getAddress());
         if (dto.getRole() != null) user.setRole(dto.getRole());
         if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
@@ -91,6 +93,7 @@ public class UserService implements IUserService {
             user.getEmail(),
             user.getFullname(),
             user.getPhone(),
+            user.getAddress(),
             user.getRole(),
             user.isActive(),
             user.getImages(),

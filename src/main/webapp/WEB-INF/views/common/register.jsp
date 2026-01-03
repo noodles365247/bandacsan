@@ -4,6 +4,12 @@
 <html>
 <head>
     <title>Đăng ký - Đặc Sản Quê Hương</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Site CSS -->
+    <link href="<c:url value='/resources/css/site.css'/>" rel="stylesheet"/>
 </head>
 <body>
 

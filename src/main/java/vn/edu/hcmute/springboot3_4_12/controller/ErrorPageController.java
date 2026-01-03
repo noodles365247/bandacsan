@@ -24,12 +24,14 @@ public class ErrorPageController implements ErrorController {
     @RequestMapping("/error")
     public String handleError(HttpServletRequest request, Model model) {
         ServletWebRequest webRequest = new ServletWebRequest(request);
-        Map<String, Object> attrs = this.errorAttributes.getErrorAttributes(webRequest, ErrorAttributeOptions.defaults());
+        Map<String, Object> attrs = this.errorAttributes.getErrorAttributes(webRequest, 
+            ErrorAttributeOptions.of(ErrorAttributeOptions.Include.EXCEPTION, ErrorAttributeOptions.Include.STACK_TRACE, ErrorAttributeOptions.Include.MESSAGE));
         Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         model.addAttribute("status", status == null ? attrs.get("status") : status);
         model.addAttribute("error", attrs.get("error"));
         model.addAttribute("message", attrs.get("message"));
         model.addAttribute("path", attrs.get("path"));
+        model.addAttribute("exception", attrs.get("trace")); // Use trace as exception content for JSP
         return "error";
     }
 }

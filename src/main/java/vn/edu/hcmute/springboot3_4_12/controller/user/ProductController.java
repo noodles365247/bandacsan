@@ -30,22 +30,29 @@ public class ProductController {
             @RequestParam(defaultValue = "12") int size,
             Model model
     ) {
-        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
-        org.springframework.data.domain.Page<ProductResponseDTO> productPage = productService.filterProducts(keyword, minPrice, maxPrice, vendorId, categoryId, pageable);
+        try {
+            org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
+            org.springframework.data.domain.Page<ProductResponseDTO> productPage = productService.filterProducts(keyword, minPrice, maxPrice, vendorId, categoryId, pageable);
 
-        model.addAttribute("productPage", productPage);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", productPage.getTotalPages());
-        model.addAttribute("keyword", keyword);
-        model.addAttribute("minPrice", minPrice);
-        model.addAttribute("maxPrice", maxPrice);
-        model.addAttribute("vendorId", vendorId);
-        model.addAttribute("categoryId", categoryId);
+            model.addAttribute("productPage", productPage);
+            model.addAttribute("currentPage", page);
+            model.addAttribute("totalPages", productPage.getTotalPages());
+            model.addAttribute("keyword", keyword);
+            model.addAttribute("minPrice", minPrice);
+            model.addAttribute("maxPrice", maxPrice);
+            model.addAttribute("vendorId", vendorId);
+            model.addAttribute("categoryId", categoryId);
 
-        model.addAttribute("categories", categoryService.getAll());
-        model.addAttribute("vendors", vendorService.findAll());
+            model.addAttribute("categories", categoryService.getAll());
+            model.addAttribute("vendors", vendorService.findAll());
 
-        return "common/product-list";
+            return "common/product-list";
+        } catch (Exception e) {
+            e.printStackTrace();
+            model.addAttribute("error", "Error loading products: " + e.getMessage());
+            model.addAttribute("exception", e.toString());
+            return "error"; 
+        }
     }
 
     @GetMapping("/api/products/search")
@@ -60,17 +67,39 @@ public class ProductController {
 
     @GetMapping("/product/detail/{id}")
     public String productDetail(@PathVariable Long id, Model model) {
-        ProductResponseDTO product = productService.findById(id);
-        model.addAttribute("product", product);
+        try {
+            ProductResponseDTO product = productService.findById(id);
+            if (product == null) {
+                return "redirect:/products";
+            }
+            model.addAttribute("product", product);
 
-        // Similar products
-        model.addAttribute("similarProducts", productService.getSimilarProducts(id));
+            try {
+                model.addAttribute("similarProducts", productService.getSimilarProducts(id));
+            } catch (Exception e) {
+                e.printStackTrace();
+                model.addAttribute("similarProducts", java.util.Collections.emptyList());
+            }
 
-        // Ratings
-        model.addAttribute("ratings", ratingService.getRatingsByProduct(id));
-        // Average rating (need to add to service)
-        model.addAttribute("averageRating", ratingService.getAverageRating(id)); 
+            try {
+                model.addAttribute("ratings", ratingService.getRatingsByProduct(id));
+            } catch (Exception e) {
+                e.printStackTrace();
+                model.addAttribute("ratings", java.util.Collections.emptyList());
+            }
 
-        return "common/product-detail";
+            try {
+                Double avg = ratingService.getAverageRating(id);
+                model.addAttribute("averageRating", avg != null ? avg : 0.0);
+            } catch (Exception e) {
+                e.printStackTrace();
+                model.addAttribute("averageRating", 0.0);
+            }
+
+            return "common/product-detail";
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "redirect:/products";
+        }
     }
 }

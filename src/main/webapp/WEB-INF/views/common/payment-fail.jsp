@@ -5,7 +5,6 @@
 <html>
 <head>
     <title>Thanh toán thất bại</title>
-    <meta name="decorator" content="default">
 </head>
 <body>
     <div class="container mt-5 mb-5">

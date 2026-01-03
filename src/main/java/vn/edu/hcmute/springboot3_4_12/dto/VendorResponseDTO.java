@@ -16,6 +16,7 @@ public class VendorResponseDTO {
     private String phone;
     private String username; // Trả về username để biết vendor này của ai
     private String userEmail;
+    private String userFullname;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -33,4 +34,6 @@ public class VendorResponseDTO {
     public void setUsername(String username) { this.username = username; }
     public String getUserEmail() { return userEmail; }
     public void setUserEmail(String userEmail) { this.userEmail = userEmail; }
+    public String getUserFullname() { return userFullname; }
+    public void setUserFullname(String userFullname) { this.userFullname = userFullname; }
 }

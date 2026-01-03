@@ -16,7 +16,7 @@ public class ProductPageController {
     // Trang danh sách sản phẩm
     @GetMapping
     public String listPage(Model model) {
-
+        model.addAttribute("products", productService.getAll());
         return "admin/product/list";
     }
 

@@ -27,4 +27,5 @@ public interface IOrderService {
     Double calculateTotalRevenue();
     java.util.Map<java.time.LocalDate, Double> getDailyRevenueForAdmin(int days);
     void updateStatus(Long orderId, vn.edu.hcmute.springboot3_4_12.entity.OrderStatus status);
+    org.springframework.data.domain.Page<Order> findAll(org.springframework.data.domain.Pageable pageable);
 }

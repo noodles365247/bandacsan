@@ -29,12 +29,12 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
            OR p.nameEn LIKE %:keyword%
     """)
     List<Product> searchByName(@Param("keyword") String keyword);
-    @Query("SELECT p FROM Product p JOIN p.categories c WHERE " +
-            "(:minPrice IS NULL OR p.price >= :minPrice) AND " +
-            "(:maxPrice IS NULL OR p.price <= :maxPrice) AND " +
-            "(:vendorId IS NULL OR p.vendor.id = :vendorId) AND " +
-            "(:categoryId IS NULL OR c.id = :categoryId) AND " +
-            "(:keyword IS NULL OR p.nameVi LIKE %:keyword% OR p.nameEn LIKE %:keyword%)")
+    @Query("SELECT DISTINCT p FROM Product p LEFT JOIN FETCH p.categories c WHERE " +
+            "(:keyword IS NULL OR :keyword = '' OR p.nameVi LIKE %:keyword% OR p.nameEn LIKE %:keyword%) " +
+            "AND (:minPrice IS NULL OR p.price >= :minPrice) " +
+            "AND (:maxPrice IS NULL OR p.price <= :maxPrice) " +
+            "AND (:vendorId IS NULL OR p.vendor.id = :vendorId) " +
+            "AND (:categoryId IS NULL OR c.id = :categoryId)")
     List<Product> filterProducts(
             @Param("keyword") String keyword,
             @Param("minPrice") Double minPrice,
@@ -43,5 +43,11 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
             @Param("categoryId") Long categoryId
     );
 
-    List<Product> findTop4ByCategoriesIdAndIdNot(Long categoryId, Long productId);
+    // List<Product> findTop4ByCategoriesIdAndIdNot(Long categoryId, Long productId);
+    @Query("SELECT p FROM Product p JOIN p.categories c WHERE c.id = :categoryId AND p.id <> :productId")
+    List<Product> findTop4ByCategoriesIdAndIdNot(@Param("categoryId") Long categoryId, @Param("productId") Long productId);
+
+    @Query("SELECT p FROM Product p LEFT JOIN FETCH p.categories WHERE p.id = :id")
+    java.util.Optional<Product> findByIdWithCategories(@Param("id") Long id);
+
 }

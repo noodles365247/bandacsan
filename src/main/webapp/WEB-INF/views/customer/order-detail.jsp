@@ -5,7 +5,6 @@
 <html>
 <head>
     <title>Chi tiết đơn hàng #${order.id}</title>
-    <meta name="decorator" content="default">
     <style>
         .rating-stars {
             font-size: 1.5rem;
@@ -34,7 +33,10 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
-                        <p><strong>Ngày đặt:</strong> <fmt:formatDate value="${order.createdAt}" pattern="dd/MM/yyyy HH:mm"/></p>
+                        <p><strong>Ngày đặt:</strong> 
+                            <fmt:parseDate value="${order.createdAt}" pattern="yyyy-MM-dd'T'HH:mm:ss" var="parsedDate" type="both" />
+                            <fmt:formatDate value="${parsedDate}" pattern="dd/MM/yyyy HH:mm"/>
+                        </p>
                         <p><strong>Trạng thái:</strong> 
                             <span class="badge ${order.status == 'DELIVERED' ? 'bg-success' : 
                                                order.status == 'CANCELLED' ? 'bg-danger' : 
@@ -74,10 +76,14 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        <img src="${item.product.image}" alt="${item.product.name}" 
+                                        <c:set var="productImage" value="/assets/images/no-image.png" />
+                                        <c:if test="${not empty item.product.images}">
+                                            <c:set var="productImage" value="${item.product.images[0].url}" />
+                                        </c:if>
+                                        <img src="${productImage}" alt="${item.product.nameVi}" 
                                              style="width: 50px; height: 50px; object-fit: cover;" class="me-3 rounded">
                                         <div>
-                                            <h6 class="mb-0">${item.product.name}</h6>
+                                            <h6 class="mb-0">${item.product.nameVi}</h6>
                                         </div>
                                     </div>
                                 </td>

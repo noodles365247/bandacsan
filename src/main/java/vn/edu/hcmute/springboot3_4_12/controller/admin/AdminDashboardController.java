@@ -16,9 +16,9 @@ public class AdminDashboardController {
 
     private final IUserService userService;
     private final IProductService productService;
-    // Note: IOrderService might not have generic count method exposed, need to check
+    private final IOrderService orderService;
     
-    @GetMapping
+    @GetMapping({"", "/", "/home"})
     public String index() {
         return "redirect:/admin/dashboard";
     }
@@ -27,7 +27,35 @@ public class AdminDashboardController {
     public String dashboard(Model model) {
         model.addAttribute("totalUsers", userService.count());
         model.addAttribute("totalProducts", productService.count());
-        // Add more stats if available
+        
+        try {
+            model.addAttribute("totalOrders", orderService.count());
+            model.addAttribute("totalRevenue", orderService.calculateTotalRevenue());
+            
+            // Chart data
+            java.util.Map<java.time.LocalDate, Double> revenueMap = orderService.getDailyRevenueForAdmin(7);
+            java.util.List<String> labels = new java.util.ArrayList<>();
+            java.util.List<Double> data = new java.util.ArrayList<>();
+            
+            if (revenueMap != null) {
+                // Sort by date
+                java.util.TreeMap<java.time.LocalDate, Double> sortedRevenue = new java.util.TreeMap<>(revenueMap);
+                
+                for (java.util.Map.Entry<java.time.LocalDate, Double> entry : sortedRevenue.entrySet()) {
+                    labels.add(entry.getKey().toString());
+                    data.add(entry.getValue());
+                }
+            }
+            
+            model.addAttribute("revenueLabels", labels);
+            model.addAttribute("revenueData", data);
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            model.addAttribute("totalOrders", 0);
+            model.addAttribute("totalRevenue", 0);
+        }
+
         return "admin/dashboard";
     }
 }

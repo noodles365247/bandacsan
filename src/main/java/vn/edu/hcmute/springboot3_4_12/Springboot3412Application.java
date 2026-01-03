@@ -31,16 +31,24 @@ public class Springboot3412Application {
     @Bean
     CommandLineRunner init(IStorageService storageService, vn.edu.hcmute.springboot3_4_12.repository.UserRepository userRepository, org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
         return (args -> {
-            storageService.init();
+            try {
+                storageService.init();
+            } catch (Exception e) {
+                System.err.println("WARNING: Cannot initialize storage service: " + e.getMessage());
+            }
             
-            // Auto-fix ALL users' passwords to '123456'
-            java.util.List<vn.edu.hcmute.springboot3_4_12.entity.User> users = userRepository.findAll();
-            for (vn.edu.hcmute.springboot3_4_12.entity.User user : users) {
-                if (!passwordEncoder.matches("123456", user.getPassword())) {
-                    user.setPassword(passwordEncoder.encode("123456"));
-                    userRepository.save(user);
-                    System.out.println(">>> PASSWORD AUTO-FIXED for user: " + user.getUsername());
+            try {
+                // Auto-fix ALL users' passwords to '123456'
+                java.util.List<vn.edu.hcmute.springboot3_4_12.entity.User> users = userRepository.findAll();
+                for (vn.edu.hcmute.springboot3_4_12.entity.User user : users) {
+                    if (!passwordEncoder.matches("123456", user.getPassword())) {
+                        user.setPassword(passwordEncoder.encode("123456"));
+                        userRepository.save(user);
+                        System.out.println(">>> PASSWORD AUTO-FIXED for user: " + user.getUsername());
+                    }
                 }
+            } catch (Exception e) {
+                 System.err.println("WARNING: Cannot auto-fix passwords: " + e.getMessage());
             }
         });
     }

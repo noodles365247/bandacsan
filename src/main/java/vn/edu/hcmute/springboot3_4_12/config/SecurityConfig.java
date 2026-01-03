@@ -30,6 +30,9 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    @Autowired
+    private org.springframework.security.core.userdetails.UserDetailsService userDetailsService;
+
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
@@ -63,6 +66,10 @@ public class SecurityConfig {
                             new AntPathRequestMatcher("/forgot-password"),
                             new AntPathRequestMatcher("/verify-otp"),
                             new AntPathRequestMatcher("/products/**"),
+                            new AntPathRequestMatcher("/product/**"),
+                            new AntPathRequestMatcher("/blogs/**"),
+                            new AntPathRequestMatcher("/api/products/**"),
+                            new AntPathRequestMatcher("/resources/**"),
                             new AntPathRequestMatcher("/css/**"),
                             new AntPathRequestMatcher("/js/**"),
                             new AntPathRequestMatcher("/images/**"),
@@ -81,6 +88,11 @@ public class SecurityConfig {
                         .loginPage("/login")
                         .defaultSuccessUrl("/home", true)
                         .permitAll()
+                )
+                .rememberMe(remember -> remember
+                        .key("bandacsan-secure-key")
+                        .tokenValiditySeconds(7 * 24 * 60 * 60) // 7 ngày
+                        .userDetailsService(userDetailsService)
                 )
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login")

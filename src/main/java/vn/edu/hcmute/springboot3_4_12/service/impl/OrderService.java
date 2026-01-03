@@ -8,6 +8,8 @@ import vn.edu.hcmute.springboot3_4_12.repository.OrderRepository;
 import vn.edu.hcmute.springboot3_4_12.repository.UserRepository;
 import vn.edu.hcmute.springboot3_4_12.repository.VendorRepository;
 import vn.edu.hcmute.springboot3_4_12.service.IOrderService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -102,7 +104,12 @@ public class OrderService implements IOrderService {
 
     @Override
     public List<OrderItem> getOrderItemsByVendor(Long orderId, String vendorUsername) {
-        return new ArrayList<>();
+        User user = userRepository.findUserByUsername(vendorUsername)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Vendor vendor = vendorRepository.findVendorByUser_Id(user.getId())
+                .orElseThrow(() -> new RuntimeException("Vendor not found"));
+        
+        return orderRepository.findOrderItemsByOrderIdAndVendorId(orderId, vendor.getId());
     }
 
     @Override
@@ -131,12 +138,48 @@ public class OrderService implements IOrderService {
 
     @Override
     public List<Order> getRecentOrdersByVendor(String vendorUsername, int limit) {
-        return new ArrayList<>();
+        User user = userRepository.findUserByUsername(vendorUsername)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Vendor vendor = vendorRepository.findVendorByUser_Id(user.getId())
+                .orElseThrow(() -> new RuntimeException("Vendor not found"));
+        
+        List<Order> allOrders = orderRepository.findOrdersByVendorId(vendor.getId());
+        if (allOrders.size() > limit) {
+            return allOrders.subList(0, limit);
+        }
+        return allOrders;
     }
 
     @Override
     public Map<LocalDate, Double> getDailyRevenue(String vendorUsername, int days) {
-        return new HashMap<>();
+        User user = userRepository.findUserByUsername(vendorUsername)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Vendor vendor = vendorRepository.findVendorByUser_Id(user.getId())
+                .orElseThrow(() -> new RuntimeException("Vendor not found"));
+
+        LocalDateTime startDate = LocalDateTime.now().minusDays(days);
+        List<Object[]> results = orderRepository.findDailyRevenueByVendorId(vendor.getId(), startDate);
+        
+        Map<LocalDate, Double> revenueMap = new TreeMap<>();
+        for (int i = 0; i < days; i++) {
+            revenueMap.put(LocalDate.now().minusDays(i), 0.0);
+        }
+        
+        for (Object[] result : results) {
+            Object dateObj = result[0];
+            LocalDate date = null;
+            if (dateObj instanceof java.sql.Date) {
+                date = ((java.sql.Date) dateObj).toLocalDate();
+            } else if (dateObj instanceof java.util.Date) {
+                date = ((java.util.Date) dateObj).toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+            }
+            
+            Double revenue = (Double) result[1];
+            if (date != null) {
+                revenueMap.put(date, revenue);
+            }
+        }
+        return revenueMap;
     }
 
     @Override
@@ -194,8 +237,13 @@ public class OrderService implements IOrderService {
     @Override
     public void updateStatus(Long orderId, OrderStatus status) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+            .orElseThrow(() -> new RuntimeException("Order not found"));
         order.setStatus(status);
         orderRepository.save(order);
+    }
+
+    @Override
+    public org.springframework.data.domain.Page<Order> findAll(org.springframework.data.domain.Pageable pageable) {
+        return orderRepository.findAll(pageable);
     }
 }

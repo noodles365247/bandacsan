@@ -46,6 +46,11 @@
                         </div>
 
                         <div class="mb-3">
+                            <label class="form-label fw-bold">Địa chỉ giao hàng</label>
+                            <input type="text" class="form-control" name="address" value="${user.address}" placeholder="Nhập địa chỉ nhận hàng của bạn">
+                        </div>
+
+                        <div class="mb-3">
                             <label class="form-label fw-bold">Vai trò</label>
                             <span class="badge bg-info text-dark">${user.role}</span>
                         </div>

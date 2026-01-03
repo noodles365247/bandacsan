@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import vn.edu.hcmute.springboot3_4_12.dto.ProductRequestDTO;
 import vn.edu.hcmute.springboot3_4_12.dto.ProductResponseDTO;
+import vn.edu.hcmute.springboot3_4_12.entity.Image;
 import vn.edu.hcmute.springboot3_4_12.entity.Product;
 import vn.edu.hcmute.springboot3_4_12.entity.User;
 import vn.edu.hcmute.springboot3_4_12.entity.Vendor;
@@ -15,13 +16,16 @@ import vn.edu.hcmute.springboot3_4_12.repository.ProductRepository;
 import vn.edu.hcmute.springboot3_4_12.repository.UserRepository;
 import vn.edu.hcmute.springboot3_4_12.repository.VendorRepository;
 import vn.edu.hcmute.springboot3_4_12.service.IProductService;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ProductService implements IProductService {
 
     private final ProductRepository productRepository;
@@ -43,24 +47,13 @@ public class ProductService implements IProductService {
 
     @Override
     public ProductResponseDTO findById(Long id) {
-<<<<<<< HEAD
         return productRepository.findById(id)
                 .map(this::convertToResponseDTO)
                 .orElse(null);
-=======
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm id = " + id));
-        ProductResponseDTO productResponseDTO = convertToResponseDTO(product);
-        // convertToResponseDTO đã xử lý categories, không cần xử lý lại
-        // Đảm bảo categories không null
-        if (productResponseDTO.getCategories() == null) {
-            productResponseDTO.setCategories(new ArrayList<>());
-        }
-        return productResponseDTO;
->>>>>>> e9aaf993b6546e21cdf19c56b2a1407e6ae9e43f
     }
 
     @Override
+    @Transactional
     public ProductResponseDTO create(ProductRequestDTO dto, List<MultipartFile> files) {
         // Implementation for create (simplified for now as original code wasn't fully visible but likely standard)
         // Assuming minimal implementation or based on what was seen
@@ -83,6 +76,7 @@ public class ProductService implements IProductService {
     }
 
     @Override
+    @Transactional
     public ProductResponseDTO update(Long id, ProductRequestDTO dto) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
@@ -98,48 +92,37 @@ public class ProductService implements IProductService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         productRepository.deleteById(id);
     }
 
     @Override
     public ProductResponseDTO convertToResponseDTO(Product product) {
-<<<<<<< HEAD
         ProductResponseDTO dto = new ProductResponseDTO();
         dto.setId(product.getId());
         dto.setNameVi(product.getNameVi());
         dto.setNameEn(product.getNameEn());
         dto.setDescriptionVi(product.getDescriptionVi());
         dto.setDescriptionEn(product.getDescriptionEn());
-        dto.setPrice(product.getPrice());
-        dto.setStock(product.getStock());
+        dto.setPrice(product.getPrice() != null ? product.getPrice() : 0.0);
+        dto.setStock(product.getStock() != null ? product.getStock() : 0);
         if (product.getVendor() != null) {
             dto.setVendorName(product.getVendor().getShopName());
+        } else {
+            dto.setVendorName("Unknown Vendor");
         }
         
-        if (product.getImages() != null) {
-            dto.setImageUrls(product.getImages().stream()
-                    .map(vn.edu.hcmute.springboot3_4_12.entity.Image::getUrl)
-                    .collect(Collectors.toList()));
-=======
-        ProductResponseDTO dto = productMapper.toResponseDTO(product);
-        
-        // Đảm bảo imageUrls luôn là một List, không phải null
         if (product.getImages() != null && !product.getImages().isEmpty()) {
-            List<String> urls = product.getImages().stream()
+            dto.setImageUrls(product.getImages().stream()
                     .map(Image::getUrl)
-                    .filter(url -> url != null && !url.isEmpty())
-                    .collect(Collectors.toList());
-            dto.setImageUrls(urls);
+                    .collect(Collectors.toList()));
         } else {
-            // Đảm bảo luôn có một List rỗng thay vì null
             dto.setImageUrls(new ArrayList<>());
         }
-        
-        // Đảm bảo categories luôn là một List, không phải null
+
         if (dto.getCategories() == null) {
             dto.setCategories(new ArrayList<>());
->>>>>>> e9aaf993b6546e21cdf19c56b2a1407e6ae9e43f
         }
         
         return dto;
@@ -187,6 +170,7 @@ public class ProductService implements IProductService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<ProductResponseDTO> filterProducts(String keyword, Double minPrice, Double maxPrice, Long vendorId, Long categoryId, Pageable pageable) {
         List<Product> products = productRepository.filterProducts(keyword, minPrice, maxPrice, vendorId, categoryId);
         
@@ -206,7 +190,7 @@ public class ProductService implements IProductService {
 
     @Override
     public List<ProductResponseDTO> getSimilarProducts(Long productId) {
-        Product product = productRepository.findById(productId).orElse(null);
+        Product product = productRepository.findByIdWithCategories(productId).orElse(null);
         if (product == null || product.getCategories().isEmpty()) {
             return Collections.emptyList();
         }

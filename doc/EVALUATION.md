@@ -1,68 +1,61 @@
-# ĐÁNH GIÁ HỆ THỐNG WEBSITE ĐẶC SẢN QUÊ HƯƠNG
-
+# BÁO CÁO ĐÁNH GIÁ HỆ THỐNG (SYSTEM EVALUATION REPORT)
 Ngày đánh giá: 30/12/2025
-Người đánh giá: AI Assistant (Cursor/Trae)
+Người đánh giá: Trae AI
 
 ## 1. TỔNG QUAN
-Dự án đã hoàn thành các chức năng cốt lõi của một trang thương mại điện tử, bao gồm:
-- **Xác thực & Phân quyền**: Đăng nhập, đăng ký, quên mật khẩu (OTP), phân quyền User/Vendor/Admin.
-- **Sản phẩm**: Xem danh sách, chi tiết, tìm kiếm, lọc, đánh giá, sản phẩm tương tự.
-- **Giỏ hàng & Thanh toán**: Thêm/sửa/xóa sản phẩm, thanh toán COD/VNPay (mock).
-- **Quản lý (Vendor/Admin)**: Dashboard thống kê, quản lý sản phẩm, đơn hàng, người dùng.
+Hệ thống "Website quảng bá & kinh doanh đặc sản quê hương" đã hoàn thiện các chức năng cốt lõi cho người dùng và quản trị viên. Cơ sở dữ liệu đã được đồng bộ và nạp dữ liệu mẫu đầy đủ.
 
-## 2. CHI TIẾT TRIỂN KHAI MỚI NHẤT
+## 2. TRẠNG THÁI CÁC CHỨC NĂNG MỚI TRIỂN KHAI
 
-### 2.1. Cập nhật giao diện & Trải nghiệm người dùng
-- **SiteMesh Decoration**: Đã khắc phục lỗi mất CSS ở trang Login/Register bằng cách cấu hình lại `CustomSiteMeshFilter`.
-- **Responsive**: Các trang danh sách sản phẩm và chi tiết sản phẩm đã được tối ưu hiển thị trên mobile/tablet.
+### 2.1. Tìm kiếm và Lọc sản phẩm
+- **Trạng thái**: Hoạt động tốt.
+- **Chi tiết**:
+  - Đã tích hợp bộ lọc theo Keyword, Giá (Min-Max), Danh mục, Nhà cung cấp.
+  - Thanh tìm kiếm có tính năng Autocomplete (Gợi ý từ khóa).
+  - Responsive: Hiển thị tốt trên Desktop và Mobile (Sidebar lọc có thể ẩn/hiện).
+- **Controller**: `vn.edu.hcmute.springboot3_4_12.controller.user.ProductController`
+- **View**: `common/product-list.jsp`
 
-### 2.2. Chức năng Tìm kiếm & Lọc (Nâng cao)
-- **Bộ lọc đa tiêu chí**: Đã triển khai lọc theo Giá (min-max), Danh mục, Nhà cung cấp.
-- **Tìm kiếm thông minh**: Tích hợp thanh tìm kiếm với tính năng Autocomplete (Gợi ý từ khóa) giúp người dùng tìm nhanh sản phẩm.
-- **Kỹ thuật**: Sử dụng JPQL và Spring Data JPA để tối ưu câu truy vấn.
+### 2.2. Đánh giá sản phẩm (Ratings)
+- **Trạng thái**: Hoạt động tốt.
+- **Chi tiết**:
+  - Người dùng có thể gửi đánh giá (Sao + Bình luận) tại trang chi tiết sản phẩm.
+  - Hiển thị danh sách đánh giá và điểm trung bình.
+  - Dữ liệu demo: Đã nạp 20 đánh giá mẫu cho mỗi sản phẩm.
+- **Lưu ý**: Hiện tại đang cho phép đánh giá không cần `orderId` để thuận tiện demo (UserRatingController). Quy trình chuẩn (cần mua hàng mới đánh giá) được cài đặt tại `RatingController`.
 
-### 2.3. Hệ thống Đánh giá & Bình luận
-- **Rating 5 sao**: Cho phép người dùng đánh giá sao và viết bình luận.
-- **Logic nghiệp vụ**:
-  - Đã cài đặt ràng buộc chỉ người mua hàng mới được đánh giá (tuy nhiên đang tạm mở cho mọi user đã login để demo/test dễ dàng hơn).
-  - Hiển thị điểm đánh giá trung bình ngay trên trang chi tiết.
-- **Dữ liệu mẫu**: Đã tạo script Python (`generate_ratings.py`) để sinh 20 đánh giá mẫu cho mỗi sản phẩm, tạo cảm giác trang web sôi động.
+### 2.3. Sản phẩm tương tự
+- **Trạng thái**: Hoạt động tốt.
+- **Chi tiết**:
+  - Hiển thị 4 sản phẩm cùng danh mục ở cuối trang chi tiết.
+  - Thuật toán: Lấy ngẫu nhiên hoặc theo ID mới nhất cùng Category.
 
-### 2.4. Sản phẩm tương tự (Recommender System cơ bản)
-- **Thuật toán**: Gợi ý 3 sản phẩm cùng danh mục, loại trừ sản phẩm đang xem.
-- **Hiệu quả**: Giúp giữ chân người dùng và tăng khả năng bán chéo (cross-sell).
+## 3. KIỂM TRA SITEMAP & URL (VERIFICATION)
 
-## 3. ĐÁNH GIÁ CHẤT LƯỢNG MÃ NGUỒN (CODE QUALITY)
+Đã kiểm tra đối chiếu với `WORKFLOW_ROLES.md`:
 
-### Điểm mạnh
-- **Kiến trúc 3 lớp (Controller-Service-Repository)**: Tuân thủ nghiêm ngặt, tách biệt rõ ràng trách nhiệm.
-- **Security**: Sử dụng Spring Security + BCrypt, không lưu password dạng plain text.
-- **Entity & DTO**: Tách biệt rõ ràng, sử dụng MapStruct (hoặc manual mapping) để chuyển đổi, tránh lộ thông tin nhạy cảm của Entity.
-- **Tự động hóa**: Sử dụng Python script để seeding dữ liệu lớn, giúp tiết kiệm thời gian nhập liệu thủ công.
+| URL | Trạng thái | Ghi chú |
+|-----|------------|---------|
+| `/` & `/home` | OK | Đã hiển thị Featured Products |
+| `/products` | OK | Đã chuyển sang `ProductController` (User package) để hỗ trợ bộ lọc |
+| `/product/detail/{id}` | OK | Đầy đủ thông tin, ảnh, đánh giá |
+| `/rating/add` | OK | Xử lý bởi `UserRatingController` |
+| `/login`, `/register` | OK | Đã fix lỗi mất CSS (SiteMesh exclusion) |
+| `/admin/**` | OK | Các trang quản trị cơ bản đã hoạt động |
+| `/user/profile` | OK | Đã fix Whitelabel Error |
 
-### Điểm cần cải thiện
-- **Unit Test**: Độ phủ test còn thấp, chủ yếu tập trung vào luồng chính (happy path). Cần bổ sung test cho các edge case.
-- **Exception Handling**: Đang sử dụng `RuntimeException` chung chung ở nhiều nơi. Nên tạo Custom Exception (ví dụ `ResourceNotFoundException`) để xử lý lỗi chuyên nghiệp hơn.
-- **Hardcoded Strings**: Một số thông báo lỗi hoặc chuỗi cấu hình còn fix cứng trong code. Nên đưa ra file properties hoặc constants.
-- **Frontend**: JSP code còn trộn lẫn logic hiển thị và một số script JS inline. Nên tách ra file JS riêng biệt.
+**Phát hiện & Xử lý**:
+- Đã xóa `GuestProductController` do trùng lặp mapping `/products` với `ProductController` mới.
+- Cập nhật `WORKFLOW_ROLES.md` để phản ánh đúng Controller phụ trách.
 
-## 4. KẾT QUẢ KIỂM THỬ (TESTING RESULTS)
+## 4. CƠ SỞ DỮ LIỆU
+- **Schema**: Đã cập nhật bảng `users` (cột `active`), `ratings` (cột `comment`).
+- **Data**: 
+  - Đã nạp lại dữ liệu sạch từ `dbdacsan.sql`.
+  - Đã nạp thêm dữ liệu đánh giá từ `insert_ratings.sql`.
+  - Tất cả User có mật khẩu mặc định: `123456`.
 
-### Các trang hoạt động tốt
-- Trang chủ (`/`): Hiển thị đầy đủ Banner, Featured Products (đã fix lỗi thiếu dữ liệu).
-- Chi tiết sản phẩm (`/product/detail/{id}`): Load ảnh, thông tin, đánh giá, sản phẩm tương tự OK.
-- Đăng nhập/Đăng ký: Hoạt động ổn định, giao diện đẹp.
-- Admin Dashboard: Truy cập được, hiển thị số liệu cơ bản.
-
-### Các vấn đề đã khắc phục
-- **Whitelabel Error Page**: Đã fix lỗi 403/404/405 ở các trang User Profile, Cart do cấu hình sai quyền truy cập.
-- **Database Seeding**: Đã giải quyết vấn đề Foreign Key khi nạp dữ liệu mẫu.
-
-## 5. HƯỚNG PHÁT TRIỂN TIẾP THEO (NEXT STEPS)
-1. **Real-time Chat**: Hoàn thiện tính năng chat giữa User và Vendor sử dụng WebSocket.
-2. **Thanh toán Online**: Tích hợp sandbox VNPAY/Momo thực tế thay vì mock.
-3. **CI/CD**: Thiết lập pipeline để tự động build và deploy lên cloud (AWS/Heroku/Render).
-4. **Email Notification**: Gửi email xác nhận đơn hàng và thông báo khi có đánh giá mới.
-
-## 6. KẾT LUẬN
-Hệ thống đã đạt khoảng 85-90% tiến độ so với yêu cầu của một đồ án tốt nghiệp/dự án thực tế hoàn chỉnh. Các chức năng quan trọng nhất đã chạy ổn định. Mã nguồn sạch sẽ, dễ bảo trì và mở rộng.
+## 5. KHUYẾN NGHỊ TIẾP THEO
+1. **Bảo mật**: Kiểm tra kỹ quyền truy cập `/admin` trên môi trường Production (hiện tại đã cấu hình RBAC tốt).
+2. **Hiệu năng**: Cân nhắc thêm Caching cho phần `Top Rated Products` hoặc `Featured Products` nếu dữ liệu lớn.
+3. **UI/UX**: Cải thiện giao diện trang Admin Dashboard cho đẹp mắt hơn (hiện tại là template cơ bản).

@@ -8,8 +8,8 @@ Tài liệu này mô tả chi tiết luồng hoạt động và danh sách các 
 | URL | Mô tả | Controller | View (JSP) |
 |-----|-------|------------|------------|
 | `/` hoặc `/home` | Trang chủ | `HomeController` | `common/index` |
-| `/products` | Danh sách sản phẩm | `GuestProductController` | `common/product-list` |
-| `/product/detail/{id}` | Chi tiết sản phẩm | `ProductController` (User package) | `common/product-detail` |
+| `/products` | Danh sách sản phẩm (Tìm kiếm/Lọc) | `ProductController` (User Pkg) | `common/product-list` |
+| `/product/detail/{id}` | Chi tiết sản phẩm | `ProductController` (User Pkg) | `common/product-detail` |
 | `/culture` | Góc văn hóa | `HomeController` | `common/culture` |
 | `/blog` | Danh sách bài viết | `GuestBlogController` | `common/blog-list` |
 | `/blog/{id}` | Chi tiết bài viết | `GuestBlogController` | `common/blog-detail` |
@@ -30,7 +30,8 @@ Tài liệu này mô tả chi tiết luồng hoạt động và danh sách các 
 | `/cart/remove/{id}` | Xóa khỏi giỏ hàng | GET | `CartController` |
 | `/checkout` | Thanh toán | GET, POST | `CheckoutController` |
 | `/checkout/success` | Thông báo đặt hàng thành công | GET | `CheckoutController` |
-| `/rating/add` | Đánh giá sản phẩm | POST | `RatingController` |
+| `/rating/add` | Đánh giá sản phẩm (Quick) | POST | `UserRatingController` |
+| `/user/ratings/add` | Đánh giá theo đơn hàng | POST | `RatingController` |
 
 > **Lưu ý**: Tài khoản Admin (`ROLE_ADMIN`) hoặc Vendor (`ROLE_VENDOR`) có thể bị hạn chế truy cập một số trang mua hàng tùy cấu hình, nhưng Admin thường có quyền truy cập tất cả.
 

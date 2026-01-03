@@ -26,6 +26,7 @@ public class User {
 
     private String fullname;
     private String phone;
+    private String address;
 
     private String role; // Lưu: ADMIN, VENDOR, hoặc CUSTOMER
     
@@ -53,6 +54,8 @@ public class User {
     public void setFullname(String fullname) { this.fullname = fullname; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
 }

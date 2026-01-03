@@ -28,4 +28,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Query("SELECT CAST(o.createdAt AS date), SUM(o.totalAmount) FROM Order o WHERE o.status = 'DELIVERED' AND o.createdAt >= :startDate GROUP BY CAST(o.createdAt AS date) ORDER BY CAST(o.createdAt AS date)")
     List<Object[]> findDailyRevenue(@Param("startDate") java.time.LocalDateTime startDate);
+
+    @Query("SELECT CAST(o.createdAt AS date), SUM(oi.price * oi.quantity) FROM Order o JOIN o.orderItems oi WHERE oi.product.vendor.id = :vendorId AND o.status = 'DELIVERED' AND o.createdAt >= :startDate GROUP BY CAST(o.createdAt AS date) ORDER BY CAST(o.createdAt AS date)")
+    List<Object[]> findDailyRevenueByVendorId(@Param("vendorId") Long vendorId, @Param("startDate") java.time.LocalDateTime startDate);
+
+    @Query("SELECT oi FROM OrderItem oi WHERE oi.order.id = :orderId AND oi.product.vendor.id = :vendorId")
+    List<vn.edu.hcmute.springboot3_4_12.entity.OrderItem> findOrderItemsByOrderIdAndVendorId(@Param("orderId") Long orderId, @Param("vendorId") Long vendorId);
 }
